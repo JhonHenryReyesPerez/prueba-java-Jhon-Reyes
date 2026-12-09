@@ -25,7 +25,7 @@ class InventarioServiceTest {
         }
     }
 
-    private static List<String> codigos(List<Producto> productos) {
+    private static List<String> codigos(List<? extends Producto> productos) {
         return productos.stream().map(Producto::getCodigo).toList();
     }
 
@@ -78,6 +78,11 @@ class InventarioServiceTest {
         inventario.eliminarProducto("P002");
         assertThrows(ProductoNoEncontradoException.class, () -> inventario.buscarPorCodigo("P002"));
         assertThrows(ProductoNoEncontradoException.class, () -> inventario.eliminarProducto("P002"));
+    }
+
+    @Test
+    void productosPorVencerSoloIncluyePerecederos() {
+        assertEquals(List.of("P005"), codigos(inventario.productosPorVencer(7)));
     }
 
     @Test

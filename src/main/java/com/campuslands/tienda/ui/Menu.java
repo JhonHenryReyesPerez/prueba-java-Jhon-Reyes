@@ -5,11 +5,14 @@ import com.campuslands.tienda.exception.TiendaException;
 import com.campuslands.tienda.model.Categoria;
 import com.campuslands.tienda.model.DetalleVenta;
 import com.campuslands.tienda.model.Producto;
+import com.campuslands.tienda.model.ProductoPerecedero;
 import com.campuslands.tienda.model.Venta;
 import com.campuslands.tienda.service.InventarioService;
 import com.campuslands.tienda.service.VentaService;
 
+import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -62,6 +65,7 @@ public class Menu {
         System.out.println(" 8. Registrar venta");
         System.out.println(" 9. Ver ventas realizadas");
         System.out.println("10. Valor total del inventario");
+        System.out.println("11. Productos por vencer (7 días)");
         System.out.println(" 0. Salir");
     }
 
@@ -79,6 +83,7 @@ public class Menu {
                 case 8 -> registrarVenta();
                 case 9 -> verVentas();
                 case 10 -> System.out.println("Valor total del inventario: " + moneda(inventario.valorTotalInventario()));
+                case 11 -> imprimirProductos(inventario.productosPorVencer(7));
                 case 0 -> System.out.println("¡Hasta luego!");
                 default -> System.out.println("Opción no válida. Intente de nuevo.");
             }
@@ -97,7 +102,11 @@ public class Menu {
         double precio = leerDecimal("Precio: ");
         int stock = leerEntero("Stock inicial: ");
 
-        inventario.agregarProducto(new Producto(codigo, nombre, categoria, precio, stock));
+        Producto producto = leerSiNo("¿Es perecedero? (S/N): ")
+                ? new ProductoPerecedero(codigo, nombre, categoria, precio, stock,
+                        leerFecha("Fecha de vencimiento (AAAA-MM-DD): "))
+                : new Producto(codigo, nombre, categoria, precio, stock);
+        inventario.agregarProducto(producto);
         System.out.println("Producto registrado.");
     }
 
@@ -165,7 +174,7 @@ public class Menu {
 
     // ---------- Impresión ----------
 
-    private void imprimirProductos(List<Producto> productos) {
+    private void imprimirProductos(List<? extends Producto> productos) {
         if (productos.isEmpty()) {
             System.out.println("No hay productos para mostrar.");
             return;
@@ -208,6 +217,25 @@ public class Menu {
                 return Double.parseDouble(leerTexto(mensaje).replace(',', '.'));
             } catch (NumberFormatException e) {
                 System.out.println("Debe ingresar un número (sin puntos de miles, ej. 3500).");
+            }
+        }
+    }
+
+    private boolean leerSiNo(String mensaje) {
+        while (true) {
+            String respuesta = leerTexto(mensaje);
+            if (respuesta.equalsIgnoreCase("S")) return true;
+            if (respuesta.equalsIgnoreCase("N")) return false;
+            System.out.println("Responda S o N.");
+        }
+    }
+
+    private LocalDate leerFecha(String mensaje) {
+        while (true) {
+            try {
+                return LocalDate.parse(leerTexto(mensaje));
+            } catch (DateTimeParseException e) {
+                System.out.println("Fecha no válida. Use el formato AAAA-MM-DD, ej. 2026-12-31.");
             }
         }
     }

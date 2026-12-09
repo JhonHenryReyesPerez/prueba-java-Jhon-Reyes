@@ -5,7 +5,9 @@ import com.campuslands.tienda.exception.ProductoNoEncontradoException;
 import com.campuslands.tienda.exception.StockInsuficienteException;
 import com.campuslands.tienda.model.Categoria;
 import com.campuslands.tienda.model.Producto;
+import com.campuslands.tienda.model.ProductoPerecedero;
 
+import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -73,6 +75,16 @@ public class InventarioService {
     public List<Producto> productosConStockBajo(int minimo) {
         return productos.values().stream()
                 .filter(p -> p.getStock() < minimo)
+                .toList();
+    }
+
+    /** Productos perecederos que vencen entre hoy y los próximos {@code dias} días. */
+    public List<ProductoPerecedero> productosPorVencer(int dias) {
+        LocalDate hoy = LocalDate.now();
+        return productos.values().stream()
+                .filter(p -> p instanceof ProductoPerecedero)
+                .map(p -> (ProductoPerecedero) p)
+                .filter(p -> p.venceEnLosProximos(dias, hoy))
                 .toList();
     }
 
