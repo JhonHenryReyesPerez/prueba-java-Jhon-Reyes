@@ -10,6 +10,8 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 /** Registro y consulta de ventas. Usa el inventario para validar y descontar stock. */
 public class VentaService {
@@ -77,5 +79,19 @@ public class VentaService {
             total += venta.getTotal();
         }
         return total;
+    }
+
+    /**
+     * Reporte: producto con más unidades vendidas en todas las ventas.
+     *
+     * @return el producto y sus unidades vendidas, o vacío si aún no hay ventas
+     */
+    public Optional<Map.Entry<Producto, Integer>> productoMasVendido() {
+        return ventas.stream()
+                .flatMap(venta -> venta.getDetalles().stream())
+                .collect(Collectors.groupingBy(DetalleVenta::getProducto,
+                        Collectors.summingInt(DetalleVenta::getCantidad)))
+                .entrySet().stream()
+                .max(Map.Entry.comparingByValue());
     }
 }

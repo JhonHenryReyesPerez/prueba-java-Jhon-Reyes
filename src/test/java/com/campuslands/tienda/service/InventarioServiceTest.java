@@ -10,6 +10,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -83,6 +84,17 @@ class InventarioServiceTest {
     @Test
     void productosPorVencerSoloIncluyePerecederos() {
         assertEquals(List.of("P005"), codigos(inventario.productosPorVencer(7)));
+    }
+
+    @Test
+    void tresMasCaros() {
+        assertEquals(List.of("P003", "P005", "P002"), codigos(inventario.tresMasCaros()));
+    }
+
+    @Test
+    void cantidadPorCategoria() {
+        assertEquals(Map.of(Categoria.ALIMENTOS, 2L, Categoria.BEBIDAS, 1L,
+                Categoria.PAPELERIA, 1L, Categoria.ASEO, 1L), inventario.cantidadPorCategoria());
     }
 
     @Test

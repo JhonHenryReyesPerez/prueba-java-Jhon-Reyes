@@ -82,4 +82,16 @@ class VentaServiceTest {
         assertEquals(2, segunda.getNumero());
         assertEquals(14_000, ventas.totalVendido(), 0.001);
     }
+
+    @Test
+    void productoMasVendidoSumaTodasLasVentas() throws Exception {
+        assertTrue(ventas.productoMasVendido().isEmpty());
+
+        ventas.registrarVenta(items("P001", 2, "P004", 3));
+        ventas.registrarVenta(items("P001", 2));
+
+        var masVendido = ventas.productoMasVendido().orElseThrow();
+        assertEquals("P001", masVendido.getKey().getCodigo());
+        assertEquals(4, masVendido.getValue());
+    }
 }

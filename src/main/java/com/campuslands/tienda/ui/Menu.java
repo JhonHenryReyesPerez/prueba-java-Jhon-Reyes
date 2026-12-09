@@ -66,6 +66,7 @@ public class Menu {
         System.out.println(" 9. Ver ventas realizadas");
         System.out.println("10. Valor total del inventario");
         System.out.println("11. Productos por vencer (7 días)");
+        System.out.println("12. Reportes");
         System.out.println(" 0. Salir");
     }
 
@@ -84,6 +85,7 @@ public class Menu {
                 case 9 -> verVentas();
                 case 10 -> System.out.println("Valor total del inventario: " + moneda(inventario.valorTotalInventario()));
                 case 11 -> imprimirProductos(inventario.productosPorVencer(7));
+                case 12 -> mostrarReportes();
                 case 0 -> System.out.println("¡Hasta luego!");
                 default -> System.out.println("Opción no válida. Intente de nuevo.");
             }
@@ -170,6 +172,21 @@ public class Menu {
             imprimirDetalle(venta);
         }
         System.out.println("Total vendido: " + moneda(ventas.totalVendido()));
+    }
+
+    private void mostrarReportes() {
+        System.out.println("--- 3 productos más caros ---");
+        imprimirProductos(inventario.tresMasCaros());
+
+        System.out.println("--- Productos por categoría ---");
+        inventario.cantidadPorCategoria()
+                .forEach((categoria, cantidad) -> System.out.println("  " + categoria + ": " + cantidad));
+
+        System.out.println("--- Producto más vendido ---");
+        ventas.productoMasVendido().ifPresentOrElse(
+                masVendido -> System.out.println("  " + masVendido.getKey().getNombre()
+                        + " (" + masVendido.getValue() + " unidades)"),
+                () -> System.out.println("  Aún no hay ventas registradas."));
     }
 
     // ---------- Impresión ----------

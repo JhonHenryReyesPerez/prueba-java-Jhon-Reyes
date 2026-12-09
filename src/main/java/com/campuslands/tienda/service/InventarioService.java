@@ -8,9 +8,12 @@ import com.campuslands.tienda.model.Producto;
 import com.campuslands.tienda.model.ProductoPerecedero;
 
 import java.time.LocalDate;
+import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /** Lógica del inventario: altas, bajas, consultas y control de stock. */
 public class InventarioService {
@@ -86,6 +89,22 @@ public class InventarioService {
                 .map(p -> (ProductoPerecedero) p)
                 .filter(p -> p.venceEnLosProximos(dias, hoy))
                 .toList();
+    }
+
+    /** Reporte: los 3 productos de mayor precio, del más caro al más barato. */
+    public List<Producto> tresMasCaros() {
+        return productos.values().stream()
+                .sorted(Comparator.comparingDouble(Producto::getPrecio).reversed())
+                .limit(3)
+                .toList();
+    }
+
+    /** Reporte: cuántos productos hay en cada categoría (solo las que tienen alguno). */
+    public Map<Categoria, Long> cantidadPorCategoria() {
+        // EnumMap para que el reporte salga en el orden en que se declaró el enum
+        return productos.values().stream()
+                .collect(Collectors.groupingBy(Producto::getCategoria,
+                        () -> new EnumMap<>(Categoria.class), Collectors.counting()));
     }
 
     /** Suma de precio × stock de todos los productos. */
