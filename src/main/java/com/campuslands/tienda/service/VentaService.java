@@ -13,11 +13,10 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-/** Registro y consulta de ventas. Usa el inventario para validar y descontar stock. */
 public class VentaService {
 
     private final InventarioService inventario;
-    // ArrayList: las ventas solo se agregan al final y se recorren en orden.
+    // las ventas solo se agregan al final y se recorren en orden, con un ArrayList basta
     private final List<Venta> ventas = new ArrayList<>();
     private int siguienteNumero = 1;
 
@@ -25,23 +24,16 @@ public class VentaService {
         this.inventario = inventario;
     }
 
-    /**
-     * Registra una venta a partir de código → cantidad.
-     * <p>
-     * Es "todo o nada": primero se valida cada producto y su stock, y solo si todo
-     * está bien se descuenta. Si algo falla no se modifica ningún stock.
-     *
-     * @throws ProductoNoEncontradoException si algún código no existe
-     * @throws StockInsuficienteException    si algún producto no alcanza
-     */
+    // Recibe código -> cantidad. Primero valido todo y solo al final descuento,
+    // así si un producto no tiene stock no se descuenta nada de la venta.
     public Venta registrarVenta(Map<String, Integer> items)
             throws ProductoNoEncontradoException, StockInsuficienteException {
         if (items == null || items.isEmpty()) {
             throw new IllegalArgumentException("La venta debe tener al menos un producto");
         }
 
-        // 1) Validar. Se agrupa por producto por si el mismo código llega dos veces
-        //    (p. ej. "p001" y "P001"): el stock se compara contra la suma.
+        // agrupo por producto por si llega el mismo código dos veces ("p001" y "P001"),
+        // para comparar el stock contra la suma de las dos cantidades
         Map<Producto, Integer> cantidades = new LinkedHashMap<>();
         for (Map.Entry<String, Integer> item : items.entrySet()) {
             Integer cantidad = item.getValue();
@@ -57,7 +49,7 @@ public class VentaService {
             }
         }
 
-        // 2) Todo es válido: descontar stock y guardar la venta.
+        // si llegó hasta aquí todo está bien: descuento y guardo la venta
         List<DetalleVenta> detalles = new ArrayList<>();
         for (Map.Entry<Producto, Integer> entrada : cantidades.entrySet()) {
             Producto producto = entrada.getKey();
@@ -81,11 +73,10 @@ public class VentaService {
         return total;
     }
 
-    /**
-     * Reporte: producto con más unidades vendidas en todas las ventas.
-     *
-     * @return el producto y sus unidades vendidas, o vacío si aún no hay ventas
-     */
+    // ---------- Parte 3 ----------
+
+    // suma las unidades vendidas de cada producto en todas las ventas y toma el mayor.
+    // Viene vacío si todavía no hay ventas.
     public Optional<Map.Entry<Producto, Integer>> productoMasVendido() {
         return ventas.stream()
                 .flatMap(venta -> venta.getDetalles().stream())

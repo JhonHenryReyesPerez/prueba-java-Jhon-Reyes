@@ -30,7 +30,7 @@
                 <version>3.5.4</version>
             </plugin>
             <plugin>
-                <!-- Permite ejecutar la tienda con: java -jar target/prueba-java-1.0.jar -->
+                <!-- para poder correr la tienda con java -jar -->
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-jar-plugin</artifactId>
                 <version>3.4.2</version>

@@ -15,14 +15,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-/** Lógica del inventario: altas, bajas, consultas y control de stock. */
 public class InventarioService {
 
-    // LinkedHashMap con el código como clave: búsqueda directa por código,
-    // imposibilidad de duplicados por clave y listado en orden de registro.
+    // Uso un LinkedHashMap con el código como clave: casi todo se busca por código,
+    // no se pueden repetir claves y además mantiene el orden en que se agregan.
     private final Map<String, Producto> productos = new LinkedHashMap<>();
 
-    /** @throws ProductoDuplicadoException si ya hay un producto con ese código */
     public void agregarProducto(Producto p) throws ProductoDuplicadoException {
         if (p == null) {
             throw new IllegalArgumentException("El producto no puede ser nulo");
@@ -33,7 +31,6 @@ public class InventarioService {
         productos.put(p.getCodigo(), p);
     }
 
-    /** Busca sin distinguir mayúsculas ("p001" encuentra "P001"). */
     public Producto buscarPorCodigo(String codigo) throws ProductoNoEncontradoException {
         Producto producto = productos.get(Producto.normalizarCodigo(codigo));
         if (producto == null) {
@@ -42,7 +39,7 @@ public class InventarioService {
         return producto;
     }
 
-    /** @return copia de solo lectura, para que no se altere el inventario desde fuera */
+    // devuelvo una copia para que desde afuera no puedan modificar el mapa
     public List<Producto> listarProductos() {
         return List.copyOf(productos.values());
     }
@@ -53,11 +50,7 @@ public class InventarioService {
                 .toList();
     }
 
-    /**
-     * Suma la cantidad al stock (o la resta si es negativa).
-     *
-     * @throws StockInsuficienteException si el stock quedaría negativo; en ese caso no cambia nada
-     */
+    // cantidad positiva suma, negativa resta. Si quedaría en negativo no cambia nada.
     public void actualizarStock(String codigo, int cantidad)
             throws ProductoNoEncontradoException, StockInsuficienteException {
         Producto producto = buscarPorCodigo(codigo);
@@ -74,14 +67,20 @@ public class InventarioService {
         }
     }
 
-    /** Productos cuyo stock es estrictamente menor que el mínimo. */
     public List<Producto> productosConStockBajo(int minimo) {
         return productos.values().stream()
                 .filter(p -> p.getStock() < minimo)
                 .toList();
     }
 
-    /** Productos perecederos que vencen entre hoy y los próximos {@code dias} días. */
+    public double valorTotalInventario() {
+        return productos.values().stream()
+                .mapToDouble(p -> p.getPrecio() * p.getStock())
+                .sum();
+    }
+
+    // ---------- Parte 3 ----------
+
     public List<ProductoPerecedero> productosPorVencer(int dias) {
         LocalDate hoy = LocalDate.now();
         return productos.values().stream()
@@ -91,7 +90,6 @@ public class InventarioService {
                 .toList();
     }
 
-    /** Reporte: los 3 productos de mayor precio, del más caro al más barato. */
     public List<Producto> tresMasCaros() {
         return productos.values().stream()
                 .sorted(Comparator.comparingDouble(Producto::getPrecio).reversed())
@@ -99,18 +97,10 @@ public class InventarioService {
                 .toList();
     }
 
-    /** Reporte: cuántos productos hay en cada categoría (solo las que tienen alguno). */
     public Map<Categoria, Long> cantidadPorCategoria() {
-        // EnumMap para que el reporte salga en el orden en que se declaró el enum
+        // con EnumMap las categorías salen en el mismo orden del enum
         return productos.values().stream()
                 .collect(Collectors.groupingBy(Producto::getCategoria,
                         () -> new EnumMap<>(Categoria.class), Collectors.counting()));
-    }
-
-    /** Suma de precio × stock de todos los productos. */
-    public double valorTotalInventario() {
-        return productos.values().stream()
-                .mapToDouble(p -> p.getPrecio() * p.getStock())
-                .sum();
     }
 }

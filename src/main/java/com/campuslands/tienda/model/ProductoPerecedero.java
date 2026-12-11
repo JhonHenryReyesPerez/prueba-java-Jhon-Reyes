@@ -2,7 +2,7 @@ package com.campuslands.tienda.model;
 
 import java.time.LocalDate;
 
-/** Producto con fecha de vencimiento (Parte 3: herencia). */
+// Parte 3 - herencia: un producto normal pero con fecha de vencimiento
 public class ProductoPerecedero extends Producto {
 
     private final LocalDate fechaVencimiento;
@@ -20,10 +20,8 @@ public class ProductoPerecedero extends Producto {
         return fechaVencimiento;
     }
 
-    /**
-     * Indica si vence entre {@code hoy} y {@code hoy + dias}, ambos incluidos.
-     * Recibe la fecha de hoy como parámetro para poder probarlo sin depender del reloj.
-     */
+    // true si vence entre hoy y hoy + dias (incluidos). Los que ya vencieron no cuentan.
+    // Recibe "hoy" como parámetro para poder probarlo con una fecha fija.
     public boolean venceEnLosProximos(int dias, LocalDate hoy) {
         return !fechaVencimiento.isBefore(hoy) && !fechaVencimiento.isAfter(hoy.plusDays(dias));
     }

@@ -1,6 +1,5 @@
 package com.campuslands.tienda.exception;
 
-/** Se lanza cuando se busca un código que no existe en el inventario. */
 public class ProductoNoEncontradoException extends TiendaException {
 
     public ProductoNoEncontradoException(String codigo) {

@@ -21,10 +21,8 @@ import java.util.Scanner;
 
 import static com.campuslands.tienda.util.Formato.moneda;
 
-/**
- * Menú de consola: solo lee datos y muestra resultados; la lógica está en los servicios.
- * Ningún error de entrada cierra el programa: se informa y se vuelve a pedir el dato o al menú.
- */
+// El menú solo pide datos y muestra resultados, la lógica está en los servicios.
+// Si el usuario se equivoca se le muestra un mensaje y se vuelve a pedir, el programa no se cierra.
 public class Menu {
 
     private static final DateTimeFormatter FORMATO_FECHA_HORA = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
@@ -38,7 +36,6 @@ public class Menu {
         this.ventas = ventas;
     }
 
-    /** Muestra el menú hasta que el usuario elija salir (o se cierre la entrada estándar). */
     public void iniciar() {
         try {
             int opcion;
@@ -70,7 +67,7 @@ public class Menu {
         System.out.println(" 0. Salir");
     }
 
-    /** Ejecuta la opción y convierte cualquier error de negocio o de validación en un mensaje. */
+    // cualquier error de las opciones se atrapa aquí y se muestra como mensaje
     private void ejecutar(int opcion) {
         try {
             switch (opcion) {
@@ -128,7 +125,7 @@ public class Menu {
         System.out.println("Producto eliminado.");
     }
 
-    /** Permite agregar varios productos; la venta se confirma al escribir FIN. */
+    // se pueden agregar varios productos, la venta se confirma al escribir FIN
     private void registrarVenta() throws TiendaException {
         System.out.println("--- Registrar venta ---");
         Map<String, Integer> items = new LinkedHashMap<>();
@@ -140,7 +137,7 @@ public class Menu {
             try {
                 producto = inventario.buscarPorCodigo(codigo);
             } catch (ProductoNoEncontradoException e) {
-                System.out.println(e.getMessage()); // el resto de la venta se conserva
+                System.out.println(e.getMessage()); // no se pierde lo que ya se había agregado
                 continue;
             }
             int cantidad = leerEntero("Cantidad: ");
@@ -206,7 +203,8 @@ public class Menu {
         System.out.printf("  %-27s%10s%n", "TOTAL", moneda(venta.getTotal()));
     }
 
-    // ---------- Lectura de datos (repiten la pregunta hasta recibir un valor válido) ----------
+    // ---------- Lectura de datos ----------
+    // si el dato no es válido se vuelve a preguntar
 
     private String leerTexto(String mensaje) {
         while (true) {
@@ -230,7 +228,7 @@ public class Menu {
     private double leerDecimal(String mensaje) {
         while (true) {
             try {
-                // Acepta "3500", "3500.5" o "3500,5"
+                // acepta 3500, 3500.5 o 3500,5
                 return Double.parseDouble(leerTexto(mensaje).replace(',', '.'));
             } catch (NumberFormatException e) {
                 System.out.println("Debe ingresar un número (sin puntos de miles, ej. 3500).");

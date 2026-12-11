@@ -2,24 +2,15 @@ package com.campuslands.tienda.model;
 
 import com.campuslands.tienda.util.Formato;
 
-/**
- * Producto del inventario.
- * <p>
- * Código, nombre y categoría no cambian después de crearse (identifican al producto);
- * precio y stock sí, por eso solo ellos tienen setter. Toda modificación se valida.
- */
 public class Producto {
 
+    // código, nombre y categoría no cambian, por eso son final y no tienen setter
     private final String codigo;
     private final String nombre;
     private final Categoria categoria;
     private double precio;
     private int stock;
 
-    /**
-     * @throws IllegalArgumentException si código o nombre están vacíos, falta la categoría,
-     *                                  el precio no es mayor que 0 o el stock es negativo
-     */
     public Producto(String codigo, String nombre, Categoria categoria, double precio, int stock) {
         if (codigo == null || codigo.isBlank()) {
             throw new IllegalArgumentException("El código no puede estar vacío");
@@ -40,13 +31,13 @@ public class Producto {
         this.stock = stock;
     }
 
-    /** Lleva el código a mayúsculas y sin espacios, para que "p001" y "P001" sean el mismo. */
+    // Así "p001" y "P001" se tratan como el mismo código
     public static String normalizarCodigo(String codigo) {
         return codigo == null ? "" : codigo.trim().toUpperCase();
     }
 
     private static void validarPrecio(double precio) {
-        if (!(precio > 0)) { // también descarta NaN
+        if (!(precio > 0)) { // escrito así también rechaza NaN
             throw new IllegalArgumentException("El precio debe ser mayor que 0");
         }
     }

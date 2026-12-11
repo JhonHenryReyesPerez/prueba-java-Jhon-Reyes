@@ -1,92 +1,100 @@
-# Prueba práctica de Java (nivel básico)
+# Prueba práctica de Java - nivel básico
 
-Aplicación de consola en Java 17, sin frameworks ni base de datos. Incluye los ejercicios de lógica (Parte 1), el inventario de una tienda (Parte 2) y todos los puntos opcionales (Parte 3).
+Aplicación de consola en Java 17, sin frameworks ni base de datos. Hice la Parte 1, la Parte 2 y todos los puntos de la Parte 3.
 
 ## Cómo compilar y ejecutar
 
-Requisitos: JDK 17 o superior. No hace falta instalar Maven porque el proyecto trae el wrapper (`mvnw`).
+Se necesita JDK 17 o superior. No hace falta tener Maven instalado porque el proyecto trae el wrapper (`mvnw`).
 
 ```bash
-# Compilar, ejecutar las pruebas y generar el .jar
-./mvnw package          # En Windows: mvnw.cmd package
+# compilar, correr las pruebas y generar el jar
+./mvnw package            # en Windows: mvnw.cmd package
 
-# Ejecutar la tienda (Parte 2 y 3)
-java -jar target/prueba-java-1.0.jar
-
-# Ejecutar los ejercicios de lógica (Parte 1)
+# Parte 1 - ejercicios de lógica
 java -cp target/classes com.campuslands.ejercicios.Ejercicios
 
-# Solo las pruebas
+# Parte 2 y 3 - tienda
+java -jar target/prueba-java-1.0.jar
+
+# solo las pruebas
 ./mvnw test
 ```
 
-También se puede abrir en IntelliJ como proyecto Maven y ejecutar `Main` o `Ejercicios`.
+También se puede abrir en IntelliJ como proyecto Maven y ejecutar `Ejercicios` o `Main` directamente.
 
 ## Estructura
 
 ```
 src/main/java/com/campuslands/
-├── ejercicios/Ejercicios.java          Parte 1
-└── tienda/
-    ├── Main.java                       Arranque: carga datos, abre el menú, guarda al salir
-    ├── DatosIniciales.java             Productos precargados (2.5)
-    ├── model/                          Categoria, Producto, ProductoPerecedero, DetalleVenta, Venta
-    ├── service/                        InventarioService, VentaService
-    ├── exception/                      TiendaException (base) y las 3 excepciones propias
-    ├── persistence/                    ProductoCsvRepository
-    ├── ui/Menu.java                    Lectura de datos y opciones
-    └── util/Formato.java               Formato de moneda ($ 3.500)
-src/test/java/...                       Pruebas JUnit 5
+├── ejercicios/
+│   └── Ejercicios.java       Parte 1 (un método estático por ejercicio + main)
+└── tienda/                   Parte 2 y 3
+    ├── Main.java             arranque y datos precargados
+    ├── model/                Producto, Categoria, DetalleVenta, Venta, ProductoPerecedero
+    ├── service/              InventarioService, VentaService
+    ├── exception/            ProductoNoEncontradoException, ProductoDuplicadoException,
+    │                         StockInsuficienteException (y TiendaException como base)
+    ├── ui/                   Menu
+    ├── persistence/          ProductoCsvRepository (Parte 3, archivo CSV)
+    └── util/                 Formato (precios como $ 3.500)
 ```
 
-## Qué se completó
+Seguí la estructura sugerida. Solo agregué `persistence` para lo del archivo CSV y `util` para el formato de moneda, porque lo usan tanto el modelo como el menú.
 
-| Parte | Punto | Estado |
-|---|---|---|
-| 1 | 1.1 a 1.5 (estadísticas sin streams ni `Arrays.sort`, palíndromo, contador de palabras, eliminar duplicados, validar contraseña) | ✅ |
-| 2 | 2.1 Modelo con validaciones (`IllegalArgumentException`) | ✅ |
-| 2 | 2.2 Excepciones propias en el paquete `exception` | ✅ |
-| 2 | 2.3 `InventarioService` y `VentaService` (la venta es "todo o nada") | ✅ |
-| 2 | 2.4 Menú con `Scanner` que no se cae por errores de entrada; venta de varios productos con `FIN` | ✅ |
-| 2 | 2.5 Datos precargados (inventario de $ 186.400; stock bajo con mínimo 5: P003 y P005) | ✅ |
-| 3 | Reportes con Streams: 3 más caros, cantidad por categoría (`groupingBy`), más vendido (opción 12) | ✅ |
-| 3 | Archivo CSV: se carga al iniciar y se guarda al salir (`productos.csv`) | ✅ |
-| 3 | Herencia: `ProductoPerecedero` y opción 11 con los que vencen en los próximos 7 días | ✅ |
-| 3 | Pruebas unitarias con JUnit 5 (33 pruebas) | ✅ |
-| 3 | Maven para compilar y ejecutar | ✅ |
+## Qué hice
 
-Notas:
-- En los datos precargados, la leche (P005) es un `ProductoPerecedero` que vence 5 días después de abrir el programa, para que la opción 11 muestre algo. Sus valores de precio y stock son los del enunciado, así que los totales para comprobar no cambian.
-- Si existe `productos.csv`, los productos se leen de ese archivo y no de los precargados. Para volver a los datos del enunciado basta con borrar el archivo.
-- Las ventas no se guardan en el archivo; solo los productos, como pide el enunciado.
+**Parte 1**
+- 1.1 Estadísticas de un arreglo, sin streams ni `Arrays.sort`.
+- 1.2 Palíndromo.
+- 1.3 Contador de palabras.
+- 1.4 Eliminar duplicados.
+- 1.5 Validar contraseña. Si falla, muestra todas las reglas que no cumple.
 
-## Colecciones usadas y por qué
+**Parte 2**
+- Modelo con validaciones. Si algo está mal se lanza `IllegalArgumentException`.
+- Las tres excepciones propias.
+- `InventarioService` y `VentaService` con todos los métodos que pide el enunciado.
+- Menú con `Scanner` que no se cierra por errores. Si se escriben letras donde van números, se elige una opción que no existe o un código que no está, muestra un mensaje y vuelve a pedir el dato.
+- Datos precargados. Con ellos el valor del inventario da **$ 186.400** y el stock bajo con mínimo 5 muestra **P003 y P005**.
 
-- **`LinkedHashMap<String, Producto>` en `InventarioService`**, con el código como clave. La mayoría de las operaciones (buscar, actualizar stock, eliminar y validar duplicados) son por código, y un mapa las resuelve de forma directa sin recorrer la lista. Se eligió la versión *Linked* para que el listado salga en el orden de registro y no en un orden aleatorio como con `HashMap`.
-- **`ArrayList<Venta>` en `VentaService`.** Las ventas solo se agregan al final y se recorren en orden, y nunca se buscan por clave.
-- **`LinkedHashMap<Producto, Integer>` al registrar una venta**, para agrupar las cantidades por producto. Si el mismo código se ingresa dos veces (por ejemplo `P003` y `p003`), el stock se valida contra la suma y no contra cada línea por separado.
-- **`List.copyOf(...)`** al devolver listas desde los servicios. Así nadie puede modificar el inventario o las ventas desde fuera (encapsulamiento).
-- **`EnumMap`** en el reporte por categoría, para que salga en el orden del enum.
-- **En la Parte 1:** `LinkedHashMap` en el contador de palabras y `LinkedHashSet` para eliminar duplicados. Ambos conservan el orden de aparición, que es lo que muestran los ejemplos.
+**Parte 3**
+- Reportes con Streams (opción 12): los 3 productos más caros, cuántos productos hay por categoría con `groupingBy` y el producto más vendido.
+- Archivo CSV: los productos se cargan de `productos.csv` al iniciar y se guardan al salir.
+- Herencia: `ProductoPerecedero` extiende de `Producto`. La opción 11 lista los que vencen en los próximos 7 días.
+- Pruebas con JUnit 5 para `InventarioService`, `VentaService`, los ejercicios, el CSV y los perecederos (33 en total).
+- Maven para compilar y ejecutar.
 
-## Decisiones de diseño
+Algunas aclaraciones:
+- La leche (P005) la dejé como producto perecedero que vence 5 días después de abrir el programa, para que la opción 11 muestre algo. El precio y el stock son los del enunciado, así que los totales no cambian.
+- Cuando ya existe `productos.csv`, se cargan los productos de ahí y no los precargados. Para volver a los datos iniciales basta con borrar el archivo.
+- Las ventas no se guardan en el archivo, solo los productos.
 
-- **Excepciones verificadas (checked).** Las tres excepciones propias heredan de `TiendaException extends Exception`, de modo que el compilador obliga a manejarlas. El menú las atrapa en un solo punto (`Menu.ejecutar`) y muestra el mensaje.
-- **Venta "todo o nada".** `registrarVenta` primero valida todos los productos y su stock y solo después descuenta. Si falla algo, no se modifica ningún stock.
-- **`DetalleVenta` guarda el precio unitario** del momento de la venta, para que un cambio de precio posterior no altere ventas ya registradas.
-- **Código sin distinguir mayúsculas.** `p001` y `P001` son el mismo producto, porque el código se normaliza al crearlo y al buscarlo.
-- **Lectura robusta.** Los métodos `leerEntero`, `leerDecimal`, etc. del menú repiten la pregunta si el dato no es válido. Si se cierra la entrada estándar, el programa termina de forma ordenada y guarda.
-- **CSV seguro.** Se usa `;` como separador porque hay nombres con coma ("Gaseosa 1,5 L"). Si el archivo existe pero está dañado, se usan los datos precargados y **no se sobrescribe** al salir, para no perder el archivo original.
+## Colecciones que usé
 
-## Cómo se probó
+- **`LinkedHashMap<String, Producto>` en el inventario**, con el código como clave. Casi todas las operaciones (buscar, actualizar stock, eliminar y revisar duplicados) son por código, y con un mapa no tengo que recorrer toda la lista. Elegí `LinkedHashMap` y no `HashMap` para que al listar salgan en el orden en que se registraron.
+- **`ArrayList<Venta>` para las ventas.** Solo se agregan al final y se recorren en orden; nunca se buscan por clave.
+- **`LinkedHashMap<Producto, Integer>` al registrar una venta**, para agrupar las cantidades por producto. Así, si alguien ingresa el mismo código dos veces, el stock se valida contra la suma.
+- **`List.copyOf`** al devolver listas desde los servicios, para que desde afuera no se pueda modificar el inventario.
+- **`EnumMap`** en el reporte por categoría, para que salgan en el orden del enum.
+- **En la Parte 1**, `LinkedHashMap` en el contador de palabras y `LinkedHashSet` para quitar duplicados, porque los dos mantienen el orden en que aparecen los datos.
 
-- Pruebas JUnit 5 (`./mvnw test`). Cubren los ejercicios de la Parte 1; el código duplicado, el producto inexistente, el stock que nunca queda negativo, el valor total ($ 186.400) y el stock bajo en `InventarioService`; la venta del ejemplo ($ 9.800), la venta sin stock que no descuenta nada, la numeración consecutiva y el producto más vendido en `VentaService`; y además el CSV (guardar/cargar y archivo dañado) y el vencimiento de perecederos.
-- Pruebas manuales del menú: letras donde van números, opciones inexistentes, códigos que no existen y la venta del ejemplo del enunciado.
+## Algunas decisiones
 
-## Dificultades encontradas
+- Las excepciones propias heredan de una clase base `TiendaException`, que es checked. Así el compilador obliga a manejarlas y en el menú las atrapo todas en un solo `catch`.
+- En `registrarVenta` primero valido todos los productos y después descuento el stock. Si uno falla no se descuenta nada.
+- `DetalleVenta` guarda el precio del momento de la venta, por si después cambia el precio del producto.
+- Los códigos no distinguen mayúsculas: `p001` y `P001` son el mismo producto.
+- Si `productos.csv` está dañado, el programa arranca con los datos precargados y al salir no lo sobrescribe, para no perder la información.
 
-- **Garantizar que una venta fallida no descuente stock.** Se resolvió separando la validación del descuento en dos recorridos.
-- **El mismo producto ingresado dos veces en una venta**, con distinta mayúscula o no, podía pasar la validación de stock por separado. Se agrupan las cantidades por producto antes de validar.
-- **El formato del CSV.** Los nombres pueden llevar coma, por eso se usa `;`. Además, un archivo dañado no debe sobrescribirse al salir.
-- **Mostrar una `List<ProductoPerecedero>` con el mismo método que una `List<Producto>`.** Se resolvió con el comodín `List<? extends Producto>`.
-- **El formato de moneda colombiano** (`$ 3.500`, con punto de miles). Se usó `DecimalFormat` con símbolos personalizados.
+## Cómo lo probé
+
+- Con las pruebas de JUnit (`./mvnw test`): código duplicado, producto que no existe, stock que no queda negativo, valor total del inventario, la venta del ejemplo ($ 9.800), venta sin stock suficiente que no descuenta nada, guardar y cargar el CSV, etc.
+- A mano en el menú, escribiendo letras en vez de números, opciones que no existen, códigos inexistentes y haciendo la venta del ejemplo del enunciado.
+
+## Dificultades
+
+- Lograr que, si un producto de la venta no tiene stock, no se descuente nada de los demás. Lo resolví separando la validación del descuento.
+- El caso en que se ingresa el mismo producto dos veces en una venta: cada línea por separado pasaba la validación, pero la suma no alcanzaba.
+- En el CSV, los nombres con coma ("Gaseosa 1,5 L") dañaban las columnas, por eso usé `;`. También tuve que cuidar que un archivo dañado no se sobrescribiera al salir.
+- Mostrar una `List<ProductoPerecedero>` con el mismo método que una `List<Producto>`. Lo solucioné con `List<? extends Producto>`.
+- El formato de los precios en pesos (`$ 3.500`). Lo hice con `DecimalFormat`.

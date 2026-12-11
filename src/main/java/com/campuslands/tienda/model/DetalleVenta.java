@@ -1,14 +1,10 @@
 package com.campuslands.tienda.model;
 
-/**
- * Línea de una venta: un producto y la cantidad vendida.
- * Guarda el precio unitario del momento de la venta, para que un cambio de precio
- * posterior no altere ventas ya registradas.
- */
 public class DetalleVenta {
 
     private final Producto producto;
     private final int cantidad;
+    // guardo el precio del momento de la venta, por si después cambia el precio del producto
     private final double precioUnitario;
 
     public DetalleVenta(Producto producto, int cantidad) {

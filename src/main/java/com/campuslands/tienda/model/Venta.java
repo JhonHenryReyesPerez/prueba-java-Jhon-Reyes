@@ -3,7 +3,6 @@ package com.campuslands.tienda.model;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/** Venta registrada: número consecutivo, fecha y sus detalles. Es inmutable. */
 public class Venta {
 
     private final int numero;
@@ -16,7 +15,7 @@ public class Venta {
         }
         this.numero = numero;
         this.fecha = LocalDateTime.now();
-        this.detalles = List.copyOf(detalles); // copia para que nadie la modifique desde fuera
+        this.detalles = List.copyOf(detalles); // copia, para que la venta no se pueda modificar después
     }
 
     public int getNumero() {

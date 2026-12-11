@@ -13,13 +13,9 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
-/**
- * Guarda y carga los productos en un archivo CSV (Parte 3).
- * <p>
- * Formato: {@code codigo;nombre;categoria;precio;stock;fechaVencimiento}.
- * Se usa ';' como separador porque los nombres pueden llevar coma ("Gaseosa 1,5 L").
- * La fecha va vacía si el producto no es perecedero.
- */
+// Parte 3 - guarda y carga los productos en un CSV.
+// Uso ; como separador porque hay nombres con coma ("Gaseosa 1,5 L").
+// La fecha de vencimiento va vacía si el producto no es perecedero.
 public class ProductoCsvRepository {
 
     private static final String SEPARADOR = ";";
@@ -48,14 +44,14 @@ public class ProductoCsvRepository {
         Files.write(archivo, lineas, StandardCharsets.UTF_8);
     }
 
-    /** @throws IOException si no se puede leer o alguna línea tiene un formato inválido */
+    // lanza IOException si no se puede leer o si alguna línea viene mal
     public List<Producto> cargar() throws IOException {
         List<String> lineas = Files.readAllLines(archivo, StandardCharsets.UTF_8);
         if (lineas.isEmpty() || !lineas.get(0).trim().equals(ENCABEZADO)) {
             throw new IOException("el archivo no tiene el encabezado esperado: " + ENCABEZADO);
         }
         List<Producto> productos = new ArrayList<>();
-        for (int i = 1; i < lineas.size(); i++) { // i = 1: se salta el encabezado
+        for (int i = 1; i < lineas.size(); i++) { // empiezo en 1 para saltar el encabezado
             String linea = lineas.get(i);
             if (linea.isBlank()) continue;
             try {
@@ -71,13 +67,13 @@ public class ProductoCsvRepository {
         String fecha = p instanceof ProductoPerecedero perecedero
                 ? perecedero.getFechaVencimiento().toString()
                 : "";
-        // El nombre no puede contener el separador; se reemplaza para no romper el archivo
+        // si el nombre trae ; lo cambio por coma para no dañar el archivo
         return String.join(SEPARADOR, p.getCodigo(), p.getNombre().replace(SEPARADOR, ","),
                 p.getCategoria().name(), String.valueOf(p.getPrecio()), String.valueOf(p.getStock()), fecha);
     }
 
     private Producto desdeLinea(String linea) {
-        String[] campos = linea.split(SEPARADOR, -1); // -1 conserva la fecha vacía del final
+        String[] campos = linea.split(SEPARADOR, -1); // con -1 no se pierde la fecha vacía del final
         if (campos.length != 6) {
             throw new IllegalArgumentException("se esperaban 6 campos y hay " + campos.length);
         }
