@@ -1,7 +1,9 @@
 package com.campuslands.tienda;
 
 import com.campuslands.tienda.exception.ProductoDuplicadoException;
+import com.campuslands.tienda.model.Categoria;
 import com.campuslands.tienda.model.Producto;
+import com.campuslands.tienda.model.ProductoPerecedero;
 import com.campuslands.tienda.persistence.ProductoCsvRepository;
 import com.campuslands.tienda.service.InventarioService;
 import com.campuslands.tienda.service.VentaService;
@@ -9,13 +11,9 @@ import com.campuslands.tienda.ui.Menu;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.List;
 
-/**
- * Punto de entrada: arma los servicios, carga los productos y abre el menú.
- * Los productos se leen de productos.csv si existe (si no, se usan los precargados)
- * y se guardan en ese archivo al salir.
- */
 public class Main {
 
     public static void main(String[] args) {
@@ -33,12 +31,23 @@ public class Main {
         }
     }
 
-    /**
-     * @return false si el CSV existe pero está dañado: en ese caso se usan los datos
-     * precargados y no se debe guardar al salir, para no perder el archivo original
-     */
+    // Productos que pide el enunciado (punto 2.5)
+    public static List<Producto> productosPrecargados() {
+        return List.of(
+                new Producto("P001", "Arroz 500 g", Categoria.ALIMENTOS, 3500, 20),
+                new Producto("P002", "Gaseosa 1,5 L", Categoria.BEBIDAS, 4200, 12),
+                new Producto("P003", "Cuaderno 100 hojas", Categoria.PAPELERIA, 5000, 3),
+                new Producto("P004", "Jabón en barra", Categoria.ASEO, 2800, 15),
+                // la leche la dejé como perecedera (vence en 5 días) para probar la opción 11
+                new ProductoPerecedero("P005", "Leche 1 L", Categoria.ALIMENTOS, 4500, 2,
+                        LocalDate.now().plusDays(5))
+        );
+    }
+
+    // Si existe productos.csv carga de ahí, si no usa los precargados.
+    // Devuelve false si el archivo está dañado, para no sobrescribirlo al salir.
     private static boolean cargarProductos(ProductoCsvRepository repositorio, InventarioService inventario) {
-        List<Producto> productos = DatosIniciales.productos();
+        List<Producto> productos = productosPrecargados();
         boolean archivoValido = true;
 
         if (repositorio.existe()) {

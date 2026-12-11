@@ -1,6 +1,6 @@
 package com.campuslands.tienda.service;
 
-import com.campuslands.tienda.DatosIniciales;
+import com.campuslands.tienda.Main;
 import com.campuslands.tienda.exception.ProductoDuplicadoException;
 import com.campuslands.tienda.exception.ProductoNoEncontradoException;
 import com.campuslands.tienda.exception.StockInsuficienteException;
@@ -21,7 +21,7 @@ class InventarioServiceTest {
     @BeforeEach
     void setUp() throws Exception {
         inventario = new InventarioService();
-        for (Producto p : DatosIniciales.productos()) {
+        for (Producto p : Main.productosPrecargados()) {
             inventario.agregarProducto(p);
         }
     }
