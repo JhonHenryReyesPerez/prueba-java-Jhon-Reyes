@@ -61,7 +61,7 @@ Seguí la estructura sugerida. Solo agregué `persistence` para lo del archivo C
 - Reportes con Streams (opción 12): los 3 productos más caros, cuántos productos hay por categoría con `groupingBy` y el producto más vendido.
 - Archivo CSV: los productos se cargan de `productos.csv` al iniciar y se guardan al salir.
 - Herencia: `ProductoPerecedero` extiende de `Producto`. La opción 11 lista los que vencen en los próximos 7 días.
-- Pruebas con JUnit 5 para `InventarioService`, `VentaService`, los ejercicios, el CSV y los perecederos (33 en total).
+- Pruebas con JUnit 5 para `InventarioService` y `VentaService`.
 - Maven para compilar y ejecutar.
 
 Algunas aclaraciones:
@@ -88,7 +88,7 @@ Algunas aclaraciones:
 
 ## Cómo lo probé
 
-- Con las pruebas de JUnit (`./mvnw test`): código duplicado, producto que no existe, stock que no queda negativo, valor total del inventario, la venta del ejemplo ($ 9.800), venta sin stock suficiente que no descuenta nada, guardar y cargar el CSV, etc.
+- Con las pruebas de JUnit (`./mvnw test`): código duplicado, producto que no existe, stock que no queda negativo, valor total del inventario, stock bajo, la venta del ejemplo ($ 9.800), venta sin stock suficiente que no descuenta nada y total vendido.
 - A mano en el menú, escribiendo letras en vez de números, opciones que no existen, códigos inexistentes y haciendo la venta del ejemplo del enunciado.
 
 ## Dificultades
